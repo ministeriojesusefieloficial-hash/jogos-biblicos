@@ -1,0 +1,4 @@
+{"name":"jogos-biblicos","version":"0.1.0","description":"Jogos bíblicos para o telão","author":"Igreja","main":"main.js",
+"scripts":{"start":"electron .","dist":"electron-builder --win --publish never"},
+"devDependencies":{"electron":"33.4.11","electron-builder":"25.1.8"},
+"build":{"appId":"br.igreja.jogosbiblicos","productName":"Jogos Biblicos","files":["main.js","index.html"],"win":{"target":"nsis"}}}
