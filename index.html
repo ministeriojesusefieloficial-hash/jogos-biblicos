@@ -1,15 +1,29 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Jogos Bíblicos</title>
 <style id="css">
-body{margin:0;padding:20px;font-family:'Trebuchet MS',sans-serif;background:#2b1a6b;color:#fff;text-align:center}
-button{font:bold 20px 'Trebuchet MS';border:0;border-radius:14px;padding:12px 20px;margin:5px;background:#ffd23f;color:#2b1a6b;cursor:pointer;box-shadow:0 5px #0004}
-.game{font-size:32px;padding:30px;min-width:220px}.game:nth-of-type(2){background:#3ddc97}.game:nth-of-type(3){background:#ff6b9a}
-h1{font-size:44px;margin:10px}h2{font-size:38px}
-.team{display:inline-block;background:#fff;color:#2b1a6b;border-radius:16px;padding:10px 24px;margin:8px;font-size:26px}
-.card{display:inline-block;width:80px;padding:22px 0;margin:6px;border-radius:12px;background:#3ddc97;color:#123;font-size:30px;font-weight:bold}
-.on{background:#ffd23f;transform:scale(1.25);box-shadow:0 0 30px #ffd23f}.used{opacity:.25}
-.lamp{display:inline-block;padding:8px 20px;margin:6px;border-radius:30px;background:#0006}.lamp.lit{background:#3ddc97;color:#000;box-shadow:0 0 30px #3ddc97}
-.big{font-size:90px;font-weight:bold}.flip{animation:f .6s}@keyframes f{from{transform:rotateY(90deg)}}
-.doll{font-size:220px}textarea,input{font:18px sans-serif;padding:8px;border-radius:8px;border:0}textarea{width:90%;height:160px}
+:root{--bg:#080720;--panel:#15104a;--ink:#fff;--mut:#b9b2ee;--line:#4b3fa8;--glow:#3b2590}
+body.light{--bg:#f1eeff;--panel:#fff;--ink:#1d1552;--mut:#5b548f;--line:#c9bff7;--glow:#fff}
+*{box-sizing:border-box}body{margin:0;font:15px 'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}nav{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px}
+main{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+button{font:600 15px 'Segoe UI';border:1px solid var(--line);border-radius:12px;padding:11px 16px;margin:3px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:#a855f7;box-shadow:0 0 14px #a855f777}nav button{text-align:left;margin:0}.sel,.go{background:linear-gradient(90deg,#7c3aed,#5b21b6);color:#fff}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}input,textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}textarea{width:100%;height:150px}
+.stage{container-type:size;position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;border-radius:18px;border:1px solid var(--line);background:radial-gradient(circle at 50% 30%,var(--glow),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2cqh}
+.tela .stage{width:100vw;height:100vh;border:0;border-radius:0}.stage>*{position:relative;margin:0;max-width:92%}
+.stage>.rays{position:absolute;width:160cqw;height:160cqw;max-width:none;top:-55cqw;border-radius:50%;background:repeating-conic-gradient(#a855f722 0 6deg,#0000 6deg 18deg);animation:r 50s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+h1{font-size:7cqw;text-shadow:0 0 2cqw #a855f7}h2{font-size:4.6cqw}h3{font-size:3cqw;color:#d99a2b}p{font-size:2.2cqw}
+.row{display:flex;gap:2cqw;justify-content:center;width:100%}.tile,.team{background:var(--panel);border:2px solid var(--line);border-radius:2cqw;padding:1.5cqw 2.5cqw;font-size:2.4cqw}.team b{display:block;font-size:5cqw;color:#d99a2b}
+.rank{display:flex;align-items:center;gap:2cqw;width:80cqw;padding:2cqh 3cqw;border-radius:2cqw;background:var(--panel);border:3px solid var(--c);font-size:3.4cqw;font-weight:700;box-shadow:0 0 2cqw var(--c);animation:in .5s}
+.bar{flex:1;height:1.4cqw;border-radius:2cqw;background:#8884}.bar i{display:block;height:100%;border-radius:inherit;background:var(--c)}@keyframes in{from{transform:translateX(-8cqw);opacity:0}}
+.cards{display:flex;flex-wrap:wrap;gap:1.4cqw;justify-content:center;width:84%}.card{width:9cqw;padding:2.5cqh 0;border-radius:1.4cqw;background:linear-gradient(150deg,#8b5cf6,#4c1d95);border:2px solid #c4a6ff;color:#fff;font-size:3.6cqw;font-weight:700}
+.on{background:linear-gradient(150deg,#ffe2a0,#f59e0b);color:#221;transform:scale(1.25);box-shadow:0 0 3cqw #f5b82e}.used{opacity:.2}
+.lamp{display:inline-block;padding:1cqh 2cqw;margin:.6cqw;border-radius:5cqw;background:#8883;font-size:2.4cqw}.lamp.lit{background:#22c55e;color:#04210f;box-shadow:0 0 3cqw #22c55e}
+.q{font-size:4.6cqw;padding:3cqh 3cqw;border-radius:2cqw;background:var(--panel);border:2px solid #8b5cf6}.big{font-size:9cqw;font-weight:800;color:#a855f7}.doll{font-size:20cqw;line-height:1.1}
+.stage.vivo{background:#0f8a5f;color:#fff}.stage.morto{background:#9f1d4f;color:#fff}.vivo .big,.morto .big{color:#fff}
+.flip{animation:f .5s}@keyframes f{from{transform:rotateY(90deg)}}
+.stage.flash:after{content:'';position:absolute;inset:0;background:#fff;animation:fl .4s forwards;pointer-events:none}.flash .doll,.flash .big{animation:pop .4s}@keyframes fl{from{opacity:.85}to{opacity:0}}@keyframes pop{from{transform:scale(.4)}60%{transform:scale(1.15)}}
+.warn{position:absolute!important;inset:0;max-width:none!important;z-index:2;display:flex;align-items:center;justify-content:center;background:#9f1239;color:#fff;font-size:6cqw;font-weight:800}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
 <div id="app"></div>
 <script>
@@ -19,35 +33,44 @@ try{Object.assign(S,JSON.parse(localStorage.jb||'{}'))}catch(e){}
 let v='home',qi=0,show=false,t=null,tick,used=[],sel=0,spin,card=null,armed=false,win=0,lockAt=0,vivo=true,prize='',hist=[],P,ac
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')
 const qs=()=>S.q.split('\n').filter(l=>l.trim()).map(l=>l.split('|'))
-const save=()=>{try{localStorage.jb=JSON.stringify(S)}catch(e){}}
+used=S.used||[];qi=S.qi||0
+const save=()=>{S.used=used;S.qi=qi;try{localStorage.jb=JSON.stringify(S)}catch(e){}}
 function beep(f,d=.15){ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 const b=(l,a,c='')=>`<button class="${c}" onclick="${a}">${l}</button>`
 const board=()=>S.teams.map(x=>`<div class="team">${esc(x[0])}<br><b>${x[1]}</b></div>`).join('')
 const lamps=()=>S.teams.slice(0,2).map((x,i)=>`<span class="lamp ${win==i+1?'lit':''}">${esc(x[0])}</span>`).join('')
-const question=()=>{const q=qs()[qi]||['Sem perguntas'];return `<div>${lamps()}</div><h2 class="flip">${esc(q[0])}</h2>${show?`<h1>${esc(q[1]||'')}</h1><p>${esc(q[2]||'')}</p>`:''}${S.timer?`<div class="big" id="clock">${t??S.secs}</div>`:''}`}
-const grid=()=>Array.from({length:S.cards},(_,i)=>`<span class="card ${sel==i+1?'on':''} ${used.includes(i+1)?'used':''}">${i+1}</span>`).join('')
-function view(pub){
- if(v=='prize')return `<h1>🎁 Sorteio de brinde</h1><div class="big" id="draw">${esc(prize||'?')}</div>`
- if(v=='q')return question()
- if(v=='cards')return card?question():`<h1>Roleta das cartas</h1>${grid()}`
- if(v=='mv')return `<div class="doll">${vivo?'🧍':'🧎'}</div><div class="big">${vivo?'VIVO!':'MORTO!'}</div>`
- const games=b('❓ Perguntas',"go('q')",'game')+b('🎡 Roleta e cartas',"go('cards')",'game')+b('🕺 Morto-vivo',"go('mv')",'game')
- return `<h1>${esc(S.nome)}</h1><div>${games}</div><div>${board()}</div>`
+const question=()=>{const q=qs()[qi]||['Sem perguntas'];return `<div>${lamps()}</div><h2 class="q flip">${esc(q[0])}</h2>${show?`<h1>${esc(q[1]||'')}</h1><p>${esc(q[2]||'')}</p>`:''}${S.timer?`<div class="big" id="clock">${t??S.secs}</div>`:''}`}
+const grid=()=>'<div class="cards">'+Array.from({length:S.cards},(_,i)=>`<span class="card ${sel==i+1?'on':''} ${used.includes(i+1)?'used':''}">${i+1}</span>`).join('')+'</div>'
+const color=['#f5b82e','#3b82f6','#22c55e','#f97316']
+const ranking=()=>{const top=Math.max(1,...S.teams.map(x=>x[1]));return S.teams.map((x,i)=>[...x,color[i%4]]).sort((a,b)=>b[1]-a[1]).map((x,i)=>`<div class="rank" style="--c:${x[2]}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span>${esc(x[0])}</span><span class="bar"><i style="width:${Math.max(0,x[1]/top*100)}%"></i></span><span>${x[1]}</span></div>`).join('')}
+function view(){
+ let c='',k=''
+ if(v=='prize')c=`<h3>Sorteio de brinde</h3><div class="big" id="draw">🎁 ${esc(prize||'?')}</div>`
+ else if(v=='q')c='<h3>Perguntas bíblicas</h3>'+question()
+ else if(v=='cards')c=card?`<h3>Carta ${card}</h3>`+question():'<h1>Roleta das cartas</h1>'+grid()
+ else if(v=='mv'){k=vivo?'vivo':'morto';c=`<div class="doll">${vivo?'🧍':'🧎'}</div><div class="big">${vivo?'VIVO!':'MORTO!'}</div>`}
+ else if(v=='score')c='<h1>🏆 Placar</h1>'+ranking()
+ else c=`<div class="rays"></div><div style="font-size:9cqw">📖✨</div><h1>Jogos Bíblicos</h1><p>${esc(S.nome)}</p><div class="row">${board()}</div>`
+ return `<div class="stage ${k}">${c}</div>`
 }
 function controls(){
- let c=b('🏠 Início',"go('home')")+b('📺 Abrir telão','telao()')+b('🎁 Brinde',"go('prize')")
- const qc=b('Liberar botões (Já!)','arm()')+b('Mostrar resposta','show=!show;draw()')+(S.timer?b('⏱ Iniciar / pausar','timer()')+b('Zerar','stop();draw()'):'')
- if(v=='q')c+='<br>'+qc+b('Próxima ▶','next()')
- if(v=='cards')c+='<br>'+(card?qc+b('Voltar às cartas','card=null;stop();draw()'):b('Girar','girar()')+b('PARAR','parar()')+` Cartas: <input type="number" min="2" max="50" value="${S.cards}" onchange="S.cards=Math.min(50,Math.max(2,+this.value||10));used=[];sel=0;draw()">`)
- if(v=='mv')c+='<br>'+b('⬆ VIVO','mv(true)','game')+b('⬇ MORTO','mv(false)','game')
- if(v=='prize')c+=`<br><textarea placeholder="Um nome, número ou letra por linha" onchange="S.names=this.value;save()">${esc(S.names)}</textarea><br>`+b('Sortear','sortear()')
- c+='<hr>'+S.teams.map((x,i)=>`<div class="team"><input value="${esc(x[0])}" onchange="S.teams[${i}][0]=this.value;draw()"> ${x[1]}<br>${b('−',`pts(${i},-1)`)}${b('+',`pts(${i},1)`)}</div>`).join('')+b('↶ Desfazer','undo()')
- if(v=='home')c+=`<hr><p>Nome da competição <input value="${esc(S.nome)}" onchange="S.nome=this.value;draw()"></p><p><label><input type="checkbox" ${S.timer?'checked':''} onchange="S.timer=this.checked;draw()"> Usar cronômetro</label> <input type="number" min="5" value="${S.secs}" onchange="S.secs=+this.value||30;draw()"> segundos</p><p>Perguntas, uma por linha: pergunta|resposta|referência</p><textarea onchange="S.q=this.value;qi=0;draw()">${esc(S.q)}</textarea>`
- return c
+ const qc=b('Liberar botões (Já!)','arm()','go')+b('Mostrar resposta','show=!show;draw()')+(S.timer?b('⏱ Iniciar / pausar','timer()')+b('Zerar','stop();draw()'):'')
+ let c=''
+ if(v=='q')c=qc+b('Próxima ▶','next()','go')
+ if(v=='cards')c=card?qc+b('Voltar às cartas','card=null;stop();draw()'):b('Girar','girar()','go')+b('PARAR','parar()')+` Cartas: <input type="number" min="2" max="50" value="${S.cards}" onchange="S.cards=Math.min(50,Math.max(2,+this.value||10));used=[];sel=0;draw()">`
+ if(v=='mv')c=b('⬆ VIVO','mv(true)','go')+b('⬇ MORTO','mv(false)','go')
+ if(v=='prize')c=`<textarea placeholder="Um nome, número ou letra por linha" onchange="S.names=this.value;save()">${esc(S.names)}</textarea>`+b('Sortear','sortear()','go')
+ if((v=='q'||card))c+=`<p style="font-size:15px">Resposta: <b>${esc((qs()[qi]||[])[1]||'')}</b></p>`
+ let h=c?`<div class="box">${c}</div>`:''
+ h+='<div class="box">'+S.teams.map((x,i)=>`<span style="display:inline-block;margin-right:16px;border-left:5px solid ${color[i%4]};padding-left:8px"><input value="${esc(x[0])}" onchange="S.teams[${i}][0]=this.value;draw()"> <b>${x[1]}</b> ${b('−',`pts(${i},-1)`)}${b('+',`pts(${i},1)`)}</span>`).join('')+b('↶ Desfazer','undo()')+'</div>'
+ if(v=='home')h+=`<div>${b('🔄 Nova competição (zerar placar)','zerar()')}</div><div class="box"><p style="font-size:15px">Competição <input value="${esc(S.nome)}" onchange="S.nome=this.value;draw()"> <label><input type="checkbox" ${S.timer?'checked':''} onchange="S.timer=this.checked;draw()"> Cronômetro</label> <input type="number" min="5" value="${S.secs}" onchange="S.secs=+this.value||30;draw()"> s</p><p style="font-size:15px">Perguntas: pergunta|resposta|referência</p><textarea onchange="S.q=this.value;qi=0;draw()">${esc(S.q)}</textarea></div>`
+ return h
 }
-function draw(){save();const a=v=='q'||card?'<p><small>Resposta: '+esc((qs()[qi]||[])[1]||'')+'</small></p>':'';$('app').innerHTML=view()+a+controls();tv()}
-function tv(){if(P&&!P.closed)P.document.body.innerHTML=view(true).replace(/onclick="[^"]*"/g,'')}
-function telao(){P=window.open('','telao');P.document.head.innerHTML='<style>'+$('css').textContent+'body{zoom:1.4}</style>';P.document.onkeydown=keys;tv()}
+function draw(){save();document.body.className=S.light?'light':''
+ const nav=[['home','🏠 Início'],['q','❓ Perguntas'],['cards','🎡 Roleta e cartas'],['mv','🕺 Morto-vivo'],['score','🏆 Placar'],['prize','🎁 Brinde']].map(x=>b(x[1],`go('${x[0]}')`,v==x[0]?'sel':'')).join('')
+ $('app').innerHTML=`<nav><b style="font-size:20px">📖 Jogos Bíblicos</b>${nav}${b('📺 Abrir telão','telao()')}${b(S.light?'🌙 Tema escuro':'☀️ Tema claro','S.light=!S.light;draw()')}</nav><main>${v=='home'?'':'<div>'+b('⬅ Voltar ao início',"go('home')",'go')+'</div>'}<div style="max-width:900px;width:100%">${view()}</div>${controls()}</main>`;tv()}
+function tv(){if(P&&!P.closed){P.document.body.className='tela '+(S.light?'light':'');P.document.body.innerHTML=view()}}
+function telao(){P=window.open('','telao');P.document.head.innerHTML='<style>'+$('css').textContent+'</style>';P.document.onkeydown=keys;tv()}
 function stop(){clearInterval(tick);tick=null;t=null}
 function timer(){if(tick){clearInterval(tick);tick=null;return}t=t||S.secs;tick=setInterval(()=>{t--;for(const d of [document,P&&!P.closed&&P.document]){const e=d&&d.getElementById('clock');if(e)e.textContent=t}if(t<=0){clearInterval(tick);tick=null;beep(180,1)}},1000)}
 function go(x){stop();clearInterval(spin);spin=null;v=x;show=false;card=null;win=0;armed=false;prize='';draw()}
@@ -56,12 +79,12 @@ function girar(){if(spin||used.length>=S.cards)return;spin=setInterval(passo,80)
 function passo(){do sel=sel%S.cards+1;while(used.includes(sel));beep(600,.03);draw()}
 function parar(){if(!spin)return;clearInterval(spin);let d=100;const slow=()=>{if(v!='cards'){spin=null;return}passo();d+=50;if(d<500)spin=setTimeout(slow,d);else{beep(900,.5);spin=setTimeout(()=>{spin=null;used.push(sel);card=sel;qi=(sel-1)%(qs().length||1);show=false;win=0;draw()},1500)}};slow()}
 function arm(){armed=true;win=0;lockAt=0;beep(700);draw()}
-function keys(e){if(/INPUT|TEXTAREA/.test(e.target.tagName)||(v!='q'&&!card))return;const n=e.key=='1'?1:e.key=='2'?2:0;if(!n||Date.now()<lockAt)return;lockAt=Date.now()+5000;if(armed){win=n;armed=false;beep(n*440,.4);draw()}else if(!win){beep(150,.6);alertar(n)}}
-function alertar(n){win=0;draw();const m='<h1>'+esc((S.teams[n-1]||[''])[0])+' queimou a largada!</h1>';$('app').insertAdjacentHTML('afterbegin',m);if(P&&!P.closed)P.document.body.insertAdjacentHTML('afterbegin',m)}
+function keys(e){if(e.key=='Escape'){go('home');return}if(/INPUT|TEXTAREA/.test(e.target.tagName)||(v!='q'&&!card))return;const n=e.key=='1'?1:e.key=='2'?2:0;if(!n||Date.now()<lockAt)return;lockAt=Date.now()+5000;if(armed){win=n;armed=false;beep(n*440,.4);draw()}else if(!win){beep(150,.6);alertar(n)}}
+function alertar(n){win=0;draw();const m='<div class="warn">'+esc((S.teams[n-1]||[''])[0])+' queimou a largada!</div>';for(const d of [document,P&&!P.closed&&P.document]){const e=d&&d.querySelector('.stage');if(e)e.insertAdjacentHTML('beforeend',m)}}
 document.onkeydown=keys
-function mv(x){vivo=x;const c=x?'#0f8a5f':'#8a1f4a';document.body.style.background=c;draw();if(P&&!P.closed)P.document.body.style.background=c;beep(x?880:220,.25)}
-const go0=go;go=x=>{document.body.style.background='';if(P&&!P.closed)P.document.body.style.background='';go0(x)}
+function mv(x){vivo=x;draw();for(const d of [document,P&&!P.closed&&P.document]){const e=d&&d.querySelector('.stage');if(e)e.classList.add('flash')}beep(x?880:220,.25)}
 function sortear(){const l=S.names.split('\n').filter(x=>x.trim());if(!l.length||spin)return;let n=0;spin=setInterval(()=>{prize=l[Math.random()*l.length|0];beep(500,.03);draw();if(++n>25){clearInterval(spin);spin=null;beep(1000,.8)}},100)}
+function zerar(){if(!confirm('Zerar o placar e começar uma nova competição?'))return;S.teams.forEach(x=>x[1]=0);used=[];sel=0;qi=0;hist=[];draw()}
 function pts(i,d){hist.push([i,d]);S.teams[i][1]+=d;if(d>0)beep(880);draw()}
 function undo(){const h=hist.pop();if(h){S.teams[h[0]][1]-=h[1];draw()}}
 draw()
