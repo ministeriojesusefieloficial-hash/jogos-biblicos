@@ -34,6 +34,12 @@ body.light{--bg:#fff;--panel:#fff;--ink:#0b3d91;--mut:#3b6fb6;--line:#93c5fd;--g
 .plus{position:absolute;top:0;right:0;font-size:5cqw;color:#22c55e;animation:voa 1.6s forwards}@keyframes sobe{from{transform:translateY(20cqh);opacity:0}}@keyframes voa{from{transform:translateY(8cqh) scale(.5)}70%{opacity:1}to{transform:translateY(-4cqh);opacity:0}}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:8px}.tc{border:2px solid var(--c);border-top-width:10px;border-radius:14px;padding:10px;text-align:center}.tc input:not([type]){width:100%;text-align:center;font-weight:700}.tc strong{display:block;font-size:44px;color:var(--c)}.tc button{padding:8px 11px;margin:2px}
 .team{border-top:1cqw solid var(--c)}
+.faixa{display:flex;flex-direction:column;gap:2.5cqh;width:90cqw;align-items:center;color:#fff}.aba{background:linear-gradient(#ffe08a,#f59e0b);color:#221;font-weight:800;font-size:2.2cqw;padding:.5cqh 4cqw;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);margin-bottom:-2.5cqh}
+.linha{display:flex;width:100%;height:13cqh;border-top:.5cqw solid #f59e0b;border-bottom:.5cqw solid #f59e0b;border-radius:1cqw 1cqw 5cqw 5cqw;overflow:hidden;background:#111827;font-weight:800;box-shadow:0 1cqh 3cqw #0008;animation:in .5s}
+.nome{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;font-size:3.4cqw;white-space:nowrap;overflow:hidden;text-transform:uppercase;background:linear-gradient(#fff3,#0000),var(--c);text-shadow:0 2px 4px #000a}
+.pts{display:flex;align-items:center;justify-content:center;min-width:18cqw;padding:0 2cqw;font-size:5cqw;background:linear-gradient(#374151,#030712);clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%)}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:3cqh 2cqw;width:100%}.grade .nome{font-size:2.6cqw}.grade .pts{min-width:10cqw;font-size:4cqw}
+.stage.com{padding-bottom:13cqh}.stage>.faixa.mini{position:absolute;bottom:1.5cqh;flex-direction:row;justify-content:center;gap:.6cqw;width:96cqw;max-width:96%}.mini .linha{width:auto;flex:1;height:8cqh;border-width:.3cqw}.mini .nome{font-size:1.7cqw;padding:0 .5cqw}.mini .pts{min-width:6cqw;padding:0 1cqw;font-size:2.6cqw}
 </style>
 <div id="app"></div>
 <script src="silhuetas.js"></script>
@@ -72,6 +78,11 @@ const question=()=>{const q=qs()[qi]||['Sem perguntas'];return `<div>${lamps()}<
 const grid=()=>'<div class="cards">'+Array.from({length:S.cards},(_,i)=>`<span class="card ${sel==i+1?'on':''} ${used.includes(i+1)?'used':''}">${i+1}</span>`).join('')+'</div>'
 const color=['#f5b82e','#3b82f6','#22c55e','#f97316','#ec4899','#14b8a6','#ef4444','#a855f7']
 let ult=null
+const linha=t=>`<div class="linha" style="--c:${t.c}"><div class="nome">${esc(t.n)}</div><div class="pts">${t.p}</div></div>`
+function faixa(mini){const l=S.teams.map((x,i)=>({n:x[0],p:x[1],c:x[2]||color[i]}))
+ if(l.length==2&&!mini)return `<div class="faixa"><div class="aba">PLACAR</div><div class="linha" style="height:20cqh"><div class="nome" style="--c:${l[0].c}">${esc(l[0].n)}</div><div class="pts" style="min-width:28cqw">${l[0].p} - ${l[1].p}</div><div class="nome" style="--c:${l[1].c}">${esc(l[1].n)}</div></div><div class="hint">${esc(S.nome)}</div></div>`
+ if(mini)return `<div class="faixa mini">${l.map(linha).join('')}</div>`
+ return `<div class="faixa"><div class="aba">PLACAR</div><div class="${l.length>3?'grade':'faixa'}">${l.map(linha).join('')}</div></div>`}
 const ordenado=()=>S.teams.map((x,i)=>({n:x[0],p:x[1],c:x[2]||color[i],i})).sort((a,b)=>b.p-a.p)
 const posto=t=>1+S.teams.filter(x=>x[1]>t.p).length
 const mais=t=>ult&&ult[0]==t.i?`<span class="plus">${ult[1]>0?'+':''}${ult[1]}</span>`:''
@@ -85,9 +96,11 @@ function view(){
  else if(v=='w')c=wordView()
  else if(['sil','emb','quem','ordem','resp','proib','mim','louvor'].includes(v))c=jogo()
  else if(v=='tm')c=`<h3>Cronômetro</h3><div class="big ${alerta()?'fim':''}" id="tm" style="font-size:22cqw">${mmss(agora())}</div>${!cres&&cv===0?'<h2>Tempo esgotado!</h2>':''}`
+ else if(v=='score'&&S.estilo!='podio')c=faixa()
  else if(v=='score')c='<h1>🏆 Placar</h1>'+(empate()?'<h3>Empate na liderança!</h3>':'')+ranking()
  else c=`<div class="rays"></div><div style="font-size:9cqw">📖✨</div><h1>Jogos Bíblicos</h1><p>${esc(S.nome)}</p><div class="row">${S.ativos.map(k=>`<span class="tile">${(G.find(g=>g[0]==k)||[0,k])[1]}</span>`).join('')}</div><div class="row">${board()}</div>`
  if(t!=null&&v!='q'&&!card)c+=`<div class="big" id="clock">${t}</div>`
+ if(S.barra&&v!='home'&&v!='score'){c+=faixa(true);k+=' com'}
  return `<div class="stage ${k}">${c}</div>`
 }
 function controls(){
@@ -103,7 +116,7 @@ function controls(){
  if((v=='q'||card))c+=`<p style="font-size:15px">Resposta: <b>${esc((qs()[qi]||[])[1]||'')}</b></p>`
  if(['q','cards','w','mv','prize','sil','emb','quem','ordem','resp','proib','mim','louvor'].includes(v))c+='<p>'+b(S.som?'🔊 Com som':'🔇 Sem som','S.som=!S.som;draw()')+(S.timer&&v!='q'&&!card?b('⏱ Iniciar / pausar','timer();draw()')+b('Zerar tempo','stop();draw()'):'')+(S.timer?` <input type="number" min="5" style="width:80px" value="${S.secs}" onchange="S.secs=+this.value||30;stop();draw()"> s`:'')+'</p>'
  let h=c?`<div class="box">${c}</div>`:''
- if(v=='score')h+=`<div class="box"><h4>Montar o placar</h4><p>Quem vai jogar? ${b('👥 Equipes','tipo(false)',S.pessoas?'':'sel')}${b('🧍 Pessoas','tipo(true)',S.pessoas?'sel':'')}</p><p>Quantidade: ${[2,3,4,5,6,7,8].map(n=>b(n,`quantos(${n})`,S.teams.length==n?'sel':'')).join('')}</p><small>Escreva o nome e escolha a cor nos cartões abaixo.</small></div>`
+ if(v=='score')h+=`<div class="box"><h4>Montar o placar</h4><p>Quem vai jogar? ${b('👥 Equipes','tipo(false)',S.pessoas?'':'sel')}${b('🧍 Pessoas','tipo(true)',S.pessoas?'sel':'')}</p><p>Quantidade: ${[2,3,4,5,6,7,8].map(n=>b(n,`quantos(${n})`,S.teams.length==n?'sel':'')).join('')}</p><p>Visual no telão: ${b('📺 Faixa de TV',"S.estilo='faixa';draw()",S.estilo!='podio'?'sel':'')}${b('🏆 Pódio',"S.estilo='podio';draw()",S.estilo=='podio'?'sel':'')}</p><p><label><input type="checkbox" ${S.barra?'checked':''} onchange="S.barra=this.checked;draw()"> Mostrar o placar no rodapé durante as brincadeiras</label></p><small>Escreva o nome e escolha a cor nos cartões abaixo.</small></div>`
  h+='<div class="box"><div class="times">'+S.teams.map((x,i)=>{const c=x[2]||color[i];return `<div class="tc" style="--c:${c}"><input value="${esc(x[0])}" aria-label="Nome da equipe" onchange="S.teams[${i}][0]=this.value;draw()"><strong>${x[1]}</strong><div>${[1,5,10,20,25,30].map(n=>b('+'+n,`pts(${i},${n})`,'go')).join('')}</div><div>${[1,5,10,20,25,30].map(n=>b('−'+n,`pts(${i},-${n})`)).join('')}</div><input type="color" value="${c}" aria-label="Cor" onchange="S.teams[${i}][2]=this.value;draw()">${S.teams.length>2?b('✕',`tirar(${i})`):''}</div>`}).join('')+'</div>'+b('↶ Desfazer','undo()')+(S.teams.length<8?b(S.pessoas?'➕ Pessoa':'➕ Equipe','nova()'):'')+b('🏆 Mostrar placar no telão',"go('score')")+b('Zerar pontos','zerar()')+'</div>'
  if(v=='home')h+=`<div>${b('🔄 Nova competição (zerar placar)','zerar()')}</div><div class="box"><p style="font-size:15px">Competição <input value="${esc(S.nome)}" onchange="S.nome=this.value;draw()"> <label><input type="checkbox" ${S.timer?'checked':''} onchange="S.timer=this.checked;draw()"> Cronômetro</label> <input type="number" min="5" value="${S.secs}" onchange="S.secs=+this.value||30;draw()"> s</p><p style="font-size:15px">Palavras: PALAVRA|dica 1|dica 2|dica 3</p><textarea onchange="S.words=this.value;wi=0;draw()">${esc(S.words)}</textarea></div>`
  return h
