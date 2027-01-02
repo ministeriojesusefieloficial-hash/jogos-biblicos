@@ -46,6 +46,8 @@ body.light{--bg:#fff;--panel:#fff;--ink:#0b3d91;--mut:#3b6fb6;--line:#93c5fd;--g
 .lado{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}aside{position:sticky;top:80px;max-height:75vh;overflow:auto}.li{padding:8px;margin-top:6px;border:1px solid var(--line);border-radius:10px;cursor:pointer;user-select:none}.li:hover{border-color:#a855f7}.li.agora{background:linear-gradient(90deg,#7c3aed,#5b21b6);color:#fff}.light .li.agora{background:#2563eb}
 main .box p{font-size:15px}
 .stage>svg.lousa{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:2;touch-action:none;cursor:crosshair}.recado{font-weight:800;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.2;pointer-events:none}
+.carta{display:flex;flex-direction:column;align-items:center;justify-content:center;width:38cqw;height:66cqh;border-radius:3cqw;background:#fffaf0;color:#3b1650;border:1cqw solid #ec4899;box-shadow:0 0 5cqw #ec4899}.carta span{font-size:16cqw;line-height:1.2}.carta b{font-size:4cqw}.cards .mini2{width:7cqw;padding:1.6cqh 0;font-size:2.6cqw}
+.mao{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px}.mao button{margin:0;font-size:13px}.mao span{display:block;font-size:30px}.mao .foi{opacity:.4}
 </style>
 <div id="app"></div>
 <script src="silhuetas.js"></script>
@@ -69,7 +71,7 @@ function wordView(){const w=palavra(),d=ws()[wi%(ws().length||1)]||[],erradas=le
 return `<h3>Complete a palavra</h3><div>${lamps()}</div><div class="word">${[...w].map(c=>c==' '?'<span class="sp"></span>':`<span class="l ${sem(c)==novo?'new':''}">${!/[A-Z]/.test(sem(c))||letras.includes(sem(c))?esc(c):''}</span>`).join('')}</div>${d.slice(1,dicas+1).map((t,i)=>`<div class="hint">Dica ${i+1}: ${esc(t)}</div>`).join('')}<div class="no">${erradas.join(' ')}</div>${aviso?`<div class="warn" style="animation:fl 1.4s forwards">✖ Não tem ${aviso}</div>`:''}`}
 S.perg=S.perg||S.q.split('\n').filter(l=>l.trim()).map(l=>{const a=l.split('|');return [a[0],a[1]||'',a[2]||'','Perguntas bíblicas']})
 S=Object.assign({cats:['Perguntas bíblicas','Curiosidades','Conhecimentos gerais','Arqueologia bíblica','Costumes'],filtro:[],comps:[],ativos:[],premio:'',som:true,unico:true,ja:[],vel:1},S)
-const G=[['q','❓ Perguntas'],['cards','🎡 Cartas'],['w','🔤 Complete a palavra'],['mv','🕺 Morto-vivo'],['prize','🎁 Sorteio'],['tm','⏱ Cronômetro'],['sil','👤 Silhueta'],['emb','🔀 Palavra embaralhada'],['quem','💬 Quem disse isso?'],['ordem','📜 O que veio primeiro?'],['resp','✅ Desafio das respostas'],['proib','🤐 Palavra proibida'],['mim','🎭 Mímica bíblica'],['louvor','🎵 Que louvor é esse?']]
+const G=[['q','❓ Perguntas'],['cards','🎡 Cartas'],['w','🔤 Complete a palavra'],['mv','🕺 Morto-vivo'],['prize','🎁 Sorteio'],['tm','⏱ Cronômetro'],['sil','👤 Silhueta'],['emb','🔀 Palavra embaralhada'],['quem','💬 Quem disse isso?'],['ordem','📜 O que veio primeiro?'],['resp','✅ Desafio das respostas'],['proib','🤐 Palavra proibida'],['mim','🎭 Mímica bíblica'],['louvor','🎵 Que louvor é esse?'],['dec','💌 Declaração']]
 S=Object.assign({mvsom:'ambos',de:1,ate:10,qtd:3,seqs:[]},S)
 let autoT=null,edit=-1,freando=false
 const save=()=>{S.used=used;S.qi=qi;S.wi=wi;try{localStorage.jb=JSON.stringify(S)}catch(e){}}
@@ -100,7 +102,7 @@ function view(){
  else if(v=='cards')c=card?`<h3>Carta ${card}</h3>`+question():'<h1>Roleta das cartas</h1>'+grid()
  else if(v=='mv'){k=vivo?'vivo':'morto';c=`<div class="doll">${vivo?'🧍':'🧎'}</div><div class="big">${vivo?'VIVO!':'MORTO!'}</div>`}
  else if(v=='w')c=wordView()
- else if(['sil','emb','quem','ordem','resp','proib','mim','louvor'].includes(v))c=jogo()
+ else if(['sil','emb','quem','ordem','resp','proib','mim','louvor','dec'].includes(v))c=jogo()
  else if(v=='tm')c=`<h3>Cronômetro</h3><div class="big ${alerta()?'fim':''}" id="tm" style="font-size:22cqw">${mmss(agora())}</div>${!cres&&cv===0?'<h2>Tempo esgotado!</h2>':''}`
  else if(v=='aviso')c=quadroView()
  else if(v=='score'&&S.estilo!='podio')c=faixa()
@@ -118,10 +120,10 @@ function controls(){
  if(v=='mv')c=`<button id="mvb" class="go" onclick="autoMv()">${mvT?'⏸ Pausar':'▶ Iniciar automático'}</button>`+b('⬆ VIVO','pararMv();mv(true)')+b('⬇ MORTO','pararMv();mv(false)')+`<p>Cada comando dura de <input type="number" step="0.5" min="1" style="width:70px" value="${mvMin()}" onchange="S.mvmin=+this.value;draw()"> a <input type="number" step="0.5" min="1" style="width:70px" value="${mvMax()}" onchange="S.mvmax=+this.value;draw()"> segundos</p>`+` Som: <select onchange="S.mvsom=this.value;draw()">${[['ambos','Vivo e Morto'],['vivo','Só no Vivo'],['nenhum','Sem som']].map(o=>`<option value="${o[0]}" ${S.mvsom==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`
  if(v=='prize')c=`<textarea placeholder="Um nome, número ou letra por linha" onchange="S.names=this.value;save()">${esc(S.names)}</textarea>`+b('PRÓXIMO SORTEIO','sortear()','go')+b('Automático','automatico()')+b('Nova sequência','novaSeq()')+`<p>De <input type="number" style="width:80px" value="${S.de}" onchange="S.de=+this.value;draw()"> até <input type="number" style="width:80px" value="${S.ate}" onchange="S.ate=+this.value;draw()"> ${b('Usar números','numeros()')}</p><p>Quantidade (0 = sem limite) <input type="number" min="0" style="width:70px" value="${S.qtd}" onchange="S.qtd=+this.value;draw()"> <label><input type="checkbox" ${S.unico?'checked':''} onchange="S.unico=this.checked;draw()"> Não repetir</label></p><p>Nesta sequência: <b>${esc(S.ja.join(', '))}</b>${S.qtd&&S.ja.length>=S.qtd?' (completa)':''}<br><small>Anteriores: ${esc(S.seqs.slice(-5).join(' | '))}</small></p>`
  if(v=='w')c=[1,2,3].map(n=>b('Dica '+n,'dica()',dicas>=n?'sel':'')).join('')+b('Revelar palavra','revelar()')+b('Próxima palavra ▶','outra()','go')+b('Liberar botões (Já!)','arm()')+'<div>'+[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>b(l,`letra('${l}')`,'k '+(letras.includes(l)?'sel':''))).join('')+`</div><p style="font-size:15px">Palavra: <b>${esc(palavra())}</b></p>`
- if(['sil','emb','quem','ordem','resp','proib','mim','louvor'].includes(v))c=painel()
+ if(['sil','emb','quem','ordem','resp','proib','mim','louvor','dec'].includes(v))c=painel()
  if(v=='tm')c=b(cr?'⏸ Pausar':cv==null?'▶ Iniciar':'▶ Continuar','crono()','go')+b('Reiniciar','zcr();draw()')+b(cres?'Modo: crescente':'Modo: regressivo','cres=!cres;zcr();draw()')+b(S.tique===false?'🔇 Som do relógio: desligado':'🔊 Som do relógio: ligado','S.tique=S.tique===false;draw()')+'<p>'+[15,30,45,60,120].map(n=>b(n+' s',`tempo(${n})`,dur()==n?'sel':'')).join('')+`</p><p>Personalizado: <input type="number" min="0" style="width:70px" value="${dur()/60|0}" id="cm"> min <input type="number" min="0" style="width:70px" value="${dur()%60}" id="cs"> s ${b('Aplicar',"tempo(+$('cm').value*60+ +$('cs').value)")}</p>`
  if((v=='q'||card))c+=`<p style="font-size:15px">Resposta: <b>${esc((qs()[qi]||[])[1]||'')}</b></p>`
- if(['q','cards','w','mv','prize','sil','emb','quem','ordem','resp','proib','mim','louvor'].includes(v))c+='<p>'+b(S.som?'🔊 Com som':'🔇 Sem som','S.som=!S.som;draw()')+(S.timer&&v!='mv'&&v!='q'&&!card?b('⏱ Iniciar / pausar','timer();draw()')+b('Zerar tempo','stop();draw()'):'')+(S.timer&&v!='mv'?` <input type="number" min="5" style="width:80px" value="${S.secs}" onchange="S.secs=+this.value||30;stop();draw()"> s`:'')+'</p>'
+ if(['q','cards','w','mv','prize','sil','emb','quem','ordem','resp','proib','mim','louvor','dec'].includes(v))c+='<p>'+b(S.som?'🔊 Com som':'🔇 Sem som','S.som=!S.som;draw()')+(S.timer&&v!='mv'&&v!='q'&&!card?b('⏱ Iniciar / pausar','timer();draw()')+b('Zerar tempo','stop();draw()'):'')+(S.timer&&v!='mv'?` <input type="number" min="5" style="width:80px" value="${S.secs}" onchange="S.secs=+this.value||30;stop();draw()"> s`:'')+'</p>'
  if(EDITA(v))c+='<p>'+b('✏️ Editar conteúdo',`editor('${v}')`,'go')+'</p>'
  if(v=='aviso')return painelQuadro()
  let h=c?`<div class="box">${c}</div>`:''
@@ -154,7 +156,7 @@ const alerta=()=>!cres&&agora()<=10
 function crono(){if(cr){clearInterval(cr);cr=null}else{if(!cres&&agora()==0)cv=null;cv=agora();cr=setInterval(()=>{cv+=cres?1:-1;if(cv>0||cres)tique(alerta());if(!cres&&cv<=0){clearInterval(cr);cr=null;if(S.tique!==false)beep(180,1.2);draw();return}for(const d of [document,P&&!P.closed&&P.document]){const e=d&&d.getElementById('tm');if(e){e.textContent=mmss(cv);e.className='big'+(alerta()?' fim':'')}}},1000)}draw()}
 function zcr(){clearInterval(cr);cr=null;cv=null}
 function tempo(n){S.dur=Math.max(1,n);cres=false;zcr();draw()}
-const TX={emb:'JERUSALÉM|Cidade\nAPOCALIPSE|Livro da Bíblia\nMOISÉS|Personagem\nGÊNESIS|Livro da Bíblia',
+const TX={dec:'Coração|❤️\nFlor|🌹\nAliança|💍\nCola|🧴\nSandália|👡\nFogo|🔥\nGarfo e faca|🍴\nCafé|☕\nBoleto|🧾\nCachorro|🐶\nControle remoto|📺\nAbacaxi|🍍\nChave|🔑\nGuarda-chuva|☂️\nPizza|🍕\nRelógio|⏰\nCelular|📱\nLivro|📖\nSol|☀️\nLua|🌙\nPeixe|🐟\nPão|🍞\nBicicleta|🚲\nÓculos|👓\nVassoura|🧹\nBanana|🍌\nEstrela|⭐\nÔnibus|🚌\nMartelo|🔨\nPanela|🍲',emb:'JERUSALÉM|Cidade\nAPOCALIPSE|Livro da Bíblia\nMOISÉS|Personagem\nGÊNESIS|Livro da Bíblia',
 quem:'Eis-me aqui, envia-me a mim.|Isaías|Isaías 6:8\nO teu povo é o meu povo, o teu Deus é o meu Deus.|Rute|Rute 1:16\nEu e a minha casa serviremos ao Senhor.|Josué|Josué 24:15\nSenhor meu, e Deus meu!|Tomé|João 20:28',
 ordem:'Criação|Dilúvio|Torre de Babel|Êxodo\nSaul|Davi|Salomão\nNascimento de Jesus|Batismo de Jesus|Crucificação|Ressurreição|Pentecostes',
 resp:'Cite apóstolos de Jesus|Pedro, André, Tiago, João, Filipe, Mateus, Tomé\nCite reis de Israel ou de Judá|Saul, Davi, Salomão, Ezequias, Josias',
@@ -175,6 +177,7 @@ function abrir(i){if(!abertas.includes(i)){abertas.push(i);beep(990,.3);draw()}}
 const resps=()=>(item()[1]||'').split(',').map(x=>x.trim())
 const T=c=>c.map(x=>`<span class="l">${esc(x)}</span>`).join('')
 function jogo(){const it=item(),h=`<h3>${G.find(g=>g[0]==v)[1]}</h3>`
+ if(v=='dec'){const c=lista('dec')[dcSel];return c?h+`<div class="carta flip"><span>${esc(c[1]||'💌')}</span><b>${esc(c[0])}</b></div><p>Faça a sua declaração!</p>`:h+`<div class="cards">${lista('dec').map((_,i)=>`<span class="card mini2 ${dcUsadas.includes(i)?'used':''}">${i+1}</span>`).join('')}</div>`}
  if(v=='louvor')return h+`<div class="big">🎵</div>${rev?`<h2>${esc(musica)}</h2>`:'<p>Ouça com atenção</p>'}`
  if(!it)return h+'<p>Nenhum item cadastrado</p>'
  if(v=='sil')return h+`<div style="position:relative;height:64cqh;aspect-ratio:${it.r};background:#fdf6e3;border-radius:2cqw">${rev?`<img src="${it.o}" style="width:100%;height:100%"><img src="${it.s}" style="position:absolute;inset:0;width:100%;height:100%;animation:sai 2.5s forwards">`:`<img src="${it.s}" style="width:100%;height:100%">`}</div>${rev?`<h2>${esc(it.n)}</h2>`:''}`
@@ -185,7 +188,8 @@ function jogo(){const it=item(),h=`<h3>${G.find(g=>g[0]==v)[1]}</h3>`
  if(v=='mim'&&rev)return h+(fotoMim(it[0])?`<img src="${fotoMim(it[0])}" style="height:58cqh;border-radius:2cqw;background:#fdf6e3">`:'')+`<h2>${esc(it[0])}</h2>`
  return h+`<div class="big">${v=='mim'?'🎭':'🤐'}</div><p>${v=='mim'?'Sem falar nem fazer sons':'Descubram a palavra'}</p>`}
 function painel(){const it=item();let c=''
- if(v=='louvor')return `${b('▶ / ⏸','tocar()','go')+b('⏹ Parar','calar()')+b('Revelar nome','mostrar()')}<p>Selecionada: <b>${esc(musica||'nenhuma')}</b></p><div>${louvores.map((m,i)=>b(esc(m.n),`escolheLouvor(${i})`,m.n==musica?'sel':'')).join('')||'Escolha a pasta de louvores em Configurações.'}</div>`
+ if(v=='dec')return painelDc()
+ if(v=='louvor')return `${b('▶ / ⏸','tocar()','go')+b('⏹ Parar','calar()')+b('Revelar nome','mostrar()')}<p>Selecionada: <b>${esc(musica||'nenhuma')}</b></p>${player()}<div>${louvores.map((m,i)=>b(esc(m.n),`escolheLouvor(${i})`,m.n==musica?'sel':'')).join('')||'Escolha a pasta de louvores em Configurações.'}</div>`
  c=b('Próximo ▶','mudar()','go')+(['sil','emb','quem','ordem','mim'].includes(v)?b(v=='mim'?'Revelar resposta':'Revelar','mostrar()'):'')
  if(v=='sil')return c+`<p>Adicionar imagem (fundo transparente ou branco): <input type="file" accept="image/*" multiple onchange="somar(this.files)"></p>${it?`<p>Resposta: <b>${esc(it.n)}</b> ${item().fixa?'':b('Excluir imagem','apagar()')}</p>`:''}<p id="msg"></p><div>${lista('sil').map((m,i)=>b(esc(m.n),`xi=${i};prepara();draw()`,xi%lista('sil').length==i?'sel':'')).join('')}</div>`
  if(it&&v=='mim')c+=`<p>Imagem da resposta: <input type="file" accept="image/*" onchange="anexar(this.files[0])"> ${mimg[it[0]]?b('Remover imagem','tiraFoto()'):''}</p>${fotoMim(it[0])?`<img src="${fotoMim(it[0])}" style="height:110px">`:'<p>Sem imagem.</p>'}<p id="msg"></p>`
@@ -199,10 +203,10 @@ const o=c.toDataURL('image/webp',.9),ext=fora(w,h,i=>a[i*4+3]<40);ext.forEach((x
 imgs.push({n:f.name.replace(/\.\w+$/,''),o,s:c.toDataURL(),r:w/h});try{localStorage.jbimg=JSON.stringify(imgs)}catch(e){imgs.pop();$('msg').textContent='Sem espaço para mais imagens.';return}}draw()}
 function apagar(){if(!confirm('Excluir esta imagem?'))return;imgs.splice(imgs.findIndex(m=>m.n==item().k),1);localStorage.jbimg=JSON.stringify(imgs);prepara();draw()}
 function tocar(){if(!som2)return;if(som2.paused){if(bg)bg.pause();som2.play()}else{som2.pause();volta()}}
-function calar(){if(som2){som2.pause();som2.currentTime=0;volta()}}
+function calar(){if(som2){som2.pause();som2.currentTime=marca0();volta()}}
 let louvores=[],fundos=[],bg=null,bi=-1,bgOn=false
 const volta=()=>{if(bgOn&&bg)bg.play()}
-function escolheLouvor(i){calar();const m=louvores[i];musica=m.n;som2=new Audio(m.u);som2.onended=volta;rev=false;draw()}
+function escolheLouvor(i){calar();const m=louvores[i];musica=m.n;som2=new Audio(m.u);som2.onended=volta;som2.ontimeupdate=anda;som2.onloadedmetadata=()=>irPara(marca0());rev=false;draw()}
 async function lerPastas(){if(!window.pastas)return;louvores=S.pLouvor?await window.pastas.ler(S.pLouvor):[];fundos=S.pFundo?await window.pastas.ler(S.pFundo):[];draw()}
 async function escolhePasta(k){if(!window.pastas){$('msg').textContent='Pastas só funcionam no aplicativo instalado.';return}const p=await window.pastas.escolher();if(p){S[k]=p;await lerPastas()}}
 function proxima(){if(!fundos.length)return;if(bg)bg.pause();let i=Math.random()*fundos.length|0;if(i==bi)i=(i+1)%fundos.length;bi=i;bg=new Audio(fundos[i].u);bg.volume=S.vf??.2;bg.onended=proxima;if(bgOn&&!(som2&&!som2.paused))bg.play()}
@@ -215,7 +219,7 @@ function draw2(){const e=document.getElementById('mvb');if(e)e.textContent=mvT?'
 function autoMv(){if(mvT){pararMv();draw()}else passoMv()}
 function pararMv(){clearTimeout(mvT);mvT=null}
 let edk='q'
-const CAMPOS={q:['Pergunta','Resposta','Referência','Categoria'],w:['Palavra','Dica 1','Dica 2','Dica 3'],emb:['Palavra','Dica'],quem:['Frase','Quem disse','Referência'],ordem:['1º acontecimento','2º acontecimento','3º acontecimento','4º acontecimento','5º acontecimento'],resp:['Pergunta','Respostas aceitas (separe com vírgula)'],proib:['Palavra','Palavras proibidas'],mim:['O que representar'],sil:['Resposta']}
+const CAMPOS={q:['Pergunta','Resposta','Referência','Categoria'],w:['Palavra','Dica 1','Dica 2','Dica 3'],emb:['Palavra','Dica'],quem:['Frase','Quem disse','Referência'],ordem:['1º acontecimento','2º acontecimento','3º acontecimento','4º acontecimento','5º acontecimento'],resp:['Pergunta','Respostas aceitas (separe com vírgula)'],proib:['Palavra','Palavras proibidas'],mim:['O que representar'],dec:['Nome da carta','Figura (emoji)'],sil:['Resposta']}
 const EDITA=k=>k=='cards'?'q':CAMPOS[k]?k:null
 const linhas=t=>t.split('\n').filter(l=>l.trim()).map(l=>l.split('|'))
 const ler=()=>edk=='q'?S.perg:edk=='w'?linhas(S.words):edk=='sil'?lista('sil').map(m=>[m.n,m.k]):linhas(S.txt[edk]||'')
@@ -244,7 +248,7 @@ const fotoMim=t=>mimg[t]||(fixas.find(m=>m.n==({'Davi vence Golias':'Davi e Goli
 async function anexar(f){if(!f)return;const bm=await createImageBitmap(f),k=Math.min(1,700/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=bm.width*k;c.height=bm.height*k;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const t=item()[0],antes=mimg[t];mimg[t]=c.toDataURL('image/webp',.85);try{localStorage.jbmim=JSON.stringify(mimg)}catch(e){if(antes)mimg[t]=antes;else delete mimg[t];$('msg').textContent='Sem espaço para mais imagens.';return}draw()}
 function tiraFoto(){delete mimg[item()[0]];localStorage.jbmim=JSON.stringify(mimg);draw()}
 let antes='home',traco=null,caneta='#ffd23f',grossura=8
-function quadro(){if(v!='aviso')antes=v;pararMv();v='aviso';draw()}
+function quadro(){if(v!='aviso')antes=v;pararMv();pararDc();v='aviso';draw()}
 function fecharQuadro(){v=antes;draw()}
 const docs=()=>[document,P&&!P.closed&&P.document].filter(Boolean)
 const riscos=()=>(S.riscos||[]).concat(traco?[traco]:[]).map(r=>`<polyline points="${r.p.join(' ')}" fill="none" stroke="${r.c}" stroke-width="${r.w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
@@ -256,6 +260,19 @@ function risca(e){if(!traco)return;traco.p.push(ponto(e));pinta()}
 function solta(){if(!traco)return;S.riscos=(S.riscos||[]).concat([traco]);traco=null;save();tv()}
 function escreve(t){S.aviso=t;for(const d of docs())d.querySelectorAll('.recado').forEach(x=>x.textContent=t);save()}
 const painelQuadro=()=>`<div class="box">${b('⬅ Voltar ao que estava','fecharQuadro()','go')}<p>Mensagem (aparece no telão enquanto você digita)</p><textarea oninput="escreve(this.value)" placeholder="Ex.: Voltamos em 5 minutos">${esc(S.aviso||'')}</textarea><p>Tamanho da letra ${[[5,'Pequena'],[7,'Média'],[11,'Grande']].map(o=>b(o[1],`S.letra=${o[0]};draw()`,(S.letra||7)==o[0]?'sel':'')).join('')}</p><p>Caneta: desenhe com o mouse sobre o quadro acima. Cor <input type="color" value="${caneta}" onchange="caneta=this.value" style="width:44px;padding:0"> Traço <select onchange="grossura=+this.value">${[[4,'Fino'],[8,'Médio'],[20,'Grosso']].map(o=>`<option value="${o[0]}" ${grossura==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></p>${b('↶ Desfazer traço','(S.riscos||[]).pop();draw()')}${b('Limpar desenho','S.riscos=[];draw()')}${b('Limpar texto',"S.aviso='';draw()")}</div>`
+let dcSel=-1,dcUsadas=[],dcT=null
+const dcMin=()=>S.dcMin||6,dcMax=()=>Math.max(dcMin(),S.dcMax||8)
+function virar(i){dcSel=i;if(!dcUsadas.includes(i))dcUsadas.push(i);beep(990,.25);draw()}
+function pararDc(){clearTimeout(dcT);dcT=null}
+function passoDc(){const l=lista('dec');let livres=l.map((_,i)=>i).filter(i=>!dcUsadas.includes(i));if(!livres.length){pararDc();draw();return}dcT=setTimeout(passoDc,(dcMin()+Math.random()*(dcMax()-dcMin()))*1000);virar(livres[Math.random()*livres.length|0])}
+function autoDc(){if(dcT){pararDc();draw()}else passoDc()}
+function painelDc(){const l=lista('dec');return `${b(dcT?'⏸ Pausar':'▶ Automático','autoDc()','go')}${b('Virar todas para baixo','pararDc();dcSel=-1;draw()')}${b('Recomeçar','pararDc();dcSel=-1;dcUsadas=[];draw()')}<p>No automático, troca a cada <input type="number" min="2" style="width:70px" value="${dcMin()}" onchange="S.dcMin=+this.value;draw()"> a <input type="number" min="2" style="width:70px" value="${dcMax()}" onchange="S.dcMax=+this.value;draw()"> segundos. Toque numa carta para mostrar.</p><div class="mao">${l.map((c,i)=>b(`<span>${esc(c[1]||'💌')}</span>${esc(c[0])}`,`pararDc();virar(${i})`,i==dcSel?'sel':dcUsadas.includes(i)?'foi':'')).join('')}</div>`}
+const marca0=()=>(S.inicio||{})[musica]||0
+const mmss2=n=>isFinite(n)?mmss(Math.floor(n)):'00:00'
+function anda(){const p=document.getElementById('pos'),t=document.getElementById('tempo');if(!som2||!p)return;p.max=som2.duration||0;p.value=som2.currentTime;if(t)t.textContent=mmss2(som2.currentTime)+' / '+mmss2(som2.duration)}
+function irPara(n){if(!som2)return;som2.currentTime=Math.max(0,Math.min(n,som2.duration||0));anda()}
+function marcar(){if(!som2)return;S.inicio=S.inicio||{};S.inicio[musica]=som2.currentTime;draw()}
+const player=()=>som2?`<p><input type="range" id="pos" min="0" step="0.1" max="${som2.duration||0}" value="${som2.currentTime||0}" aria-label="Posição da música" oninput="irPara(+this.value)" style="width:100%;padding:0"><br><b id="tempo">${mmss2(som2.currentTime)} / ${mmss2(som2.duration)}</b></p><p>${b('⏪ 5 s','irPara(som2.currentTime-5)')}${b('5 s ⏩','irPara(som2.currentTime+5)')}${b('📍 Começar daqui','marcar()')}${b('⏮ Ir ao início marcado','irPara(marca0())')}<br><small>Início desta música: ${mmss2(marca0())}</small></p>`:''
 function salvar(){const e=[0,1,2].map(i=>$('f'+i).value.trim());if(!e[0])return;e.push($('fc').value);if(edit<0)S.perg.push(e);else S.perg[edit]=e;edit=-1;draw()}
 function excluir(i){if(confirm('Excluir a pergunta?')){S.perg.splice(i,1);edit=-1;qi=0;draw()}}
 function criar(){const n=$('cn').value.trim();if(!n)return;S.comps.push({n,d:$('cd').value,p:$('cp').value,j:marcados('cj'),c:marcados('cc')});draw()}
@@ -268,7 +285,7 @@ function tv(){if(P&&!P.closed){P.document.body.className='tela '+(S.light?'light
 function telao(){P=window.open('','telao');P.document.head.innerHTML='<style>'+$('css').textContent+'</style>';P.document.onkeydown=keys;tv()}
 function stop(){clearInterval(tick);tick=null;t=null}
 function timer(){if(tick){clearInterval(tick);tick=null;return}t=t||S.secs;tick=setInterval(()=>{t--;for(const d of [document,P&&!P.closed&&P.document]){const e=d&&d.getElementById('clock');if(e)e.textContent=t}if(t>0)tique(t<=10);if(t>0&&t<=10){for(const d of [document,P&&!P.closed&&P.document]){const e=d&&d.getElementById('clock');if(e)e.style.color='#ef4444'}}if(t<=0){clearInterval(tick);tick=null;beep(180,1)}},1000)}
-function go(x){pararMv();ultimo=null;seguidos=0;calar();zcr();clearTimeout(autoT);autoT=null;freando=false;edit=-1;dicas=0;letras=[];stop();clearInterval(spin);spin=null;v=x;show=false;card=null;win=0;armed=false;prize='';draw()}
+function go(x){pararDc();dcSel=-1;dcUsadas=[];pararMv();ultimo=null;seguidos=0;calar();zcr();clearTimeout(autoT);autoT=null;freando=false;edit=-1;dicas=0;letras=[];stop();clearInterval(spin);spin=null;v=x;show=false;card=null;win=0;armed=false;prize='';draw()}
 function next(){stop();qi=(qi+1)%(qs().length||1);show=false;win=0;armed=false;draw()}
 function marca(){for(const d of [document,P&&!P.closed&&P.document])if(d)d.querySelectorAll('.card').forEach((e,i)=>e.classList.toggle('on',i+1==sel))}
 const livres=()=>!S.unico||used.length<S.cards
