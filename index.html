@@ -29,6 +29,11 @@ h1{font-size:7cqw;text-shadow:0 0 2cqw #a855f7}h2{font-size:4.6cqw}h3{font-size:
 body.light{--bg:#fff;--panel:#fff;--ink:#0b3d91;--mut:#3b6fb6;--line:#93c5fd;--glow:#dbeafe}.light h1{color:#1d4ed8;text-shadow:none}.light .sel,.light .go,.light .card:not(.on),.light .l:not(.new){background:linear-gradient(90deg,#2563eb,#1d4ed8);color:#fff;border-color:#93c5fd}.light .q{border-color:#2563eb}.light .big{color:#1d4ed8}
 .flip,.rank{animation-duration:calc(.5s*var(--v,1))!important}select{font:inherit;padding:8px;border-radius:8px;background:var(--bg);color:var(--ink)}nav small{margin-top:8px;color:var(--mut)}.item{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 @keyframes sai{to{opacity:0}}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:2cqw;width:92%;height:62cqh}.col{position:relative;width:24cqw;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-weight:800;animation:sobe .7s}
+.col b{font-size:2.8cqw}.col strong{font-size:6cqw;color:var(--c)}.step{width:100%;border-radius:2cqw 2cqw 0 0;background:linear-gradient(var(--c),#0003);border:3px solid var(--c);border-bottom:0;box-shadow:0 0 3cqw var(--c);font-size:5cqw;line-height:1.1;display:flex;justify-content:center;padding-top:1cqh}
+.plus{position:absolute;top:0;right:0;font-size:5cqw;color:#22c55e;animation:voa 1.6s forwards}@keyframes sobe{from{transform:translateY(20cqh);opacity:0}}@keyframes voa{from{transform:translateY(8cqh) scale(.5)}70%{opacity:1}to{transform:translateY(-4cqh);opacity:0}}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:8px}.tc{border:2px solid var(--c);border-top-width:10px;border-radius:14px;padding:10px;text-align:center}.tc input:not([type]){width:100%;text-align:center;font-weight:700}.tc strong{display:block;font-size:44px;color:var(--c)}.tc button{padding:8px 11px;margin:2px}
+.team{border-top:1cqw solid var(--c)}
 </style>
 <div id="app"></div>
 <script src="silhuetas.js"></script>
@@ -61,12 +66,16 @@ let lado=false
 function tique(fim){if(S.tique===false)return;const um=()=>{lado=!lado;clique(lado?2600:1700,fim?2.5:1.2)};um();if(fim)setTimeout(um,500)}
 function beep(f,d=.15){if(!S.som)return;ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;if(f<500)o.type='square';g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 const b=(l,a,c='')=>`<button class="${c}" onclick="${a}">${l}</button>`
-const board=()=>S.teams.map(x=>`<div class="team">${esc(x[0])}<br><b>${x[1]}</b></div>`).join('')
+const board=()=>S.teams.map((x,i)=>`<div class="team" style="--c:${x[2]||color[i]}">${esc(x[0])}<b>${x[1]}</b></div>`).join('')
 const lamps=()=>S.teams.slice(0,2).map((x,i)=>`<span class="lamp ${win==i+1?'lit':''}">${esc(x[0])}</span>`).join('')
 const question=()=>{const q=qs()[qi]||['Sem perguntas'];return `<div>${lamps()}</div><h2 class="q flip">${esc(q[0])}</h2>${show?`<h1>${esc(q[1]||'')}</h1><p>${esc(q[2]||'')}</p>`:''}${S.timer?`<div class="big" id="clock">${t??S.secs}</div>`:''}`}
 const grid=()=>'<div class="cards">'+Array.from({length:S.cards},(_,i)=>`<span class="card ${sel==i+1?'on':''} ${used.includes(i+1)?'used':''}">${i+1}</span>`).join('')+'</div>'
 const color=['#f5b82e','#3b82f6','#22c55e','#f97316','#ec4899','#14b8a6','#ef4444','#a855f7']
-const ranking=()=>{const top=Math.max(1,...S.teams.map(x=>x[1]));return S.teams.map((x,i)=>[...x,color[i%8]]).sort((a,b)=>b[1]-a[1]).map((x,i)=>`<div class="rank" style="--c:${x[2]};--z:${S.teams.length>5?.6:1}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span>${esc(x[0])}</span><span class="bar"><i style="width:${Math.max(0,x[1]/top*100)}%"></i></span><span>${x[1]}</span></div>`).join('')}
+let ult=null
+const ordenado=()=>S.teams.map((x,i)=>({n:x[0],p:x[1],c:x[2]||color[i],i})).sort((a,b)=>b.p-a.p)
+const posto=t=>1+S.teams.filter(x=>x[1]>t.p).length
+const mais=t=>ult&&ult[0]==t.i?`<span class="plus">${ult[1]>0?'+':''}${ult[1]}</span>`:''
+const ranking=()=>{const l=ordenado(),top=l.slice(0,3),resto=l.slice(3);return `<div class="pod" style="${resto.length?'height:52cqh':''}">${[1,0,2].filter(k=>top[k]).map(k=>{const t=top[k],p=posto(t);return `<div class="col" style="--c:${t.c}">${mais(t)}<span style="font-size:5cqw">${p==1&&t.p>0?'👑':''}</span><b>${esc(t.n)}</b><strong>${t.p}</strong><div class="step" style="height:${[46,35,28][Math.min(p,3)-1]}%">${p}º</div></div>`}).join('')}</div>${resto.length?`<div class="row" style="flex-wrap:wrap;gap:1cqw">${resto.map(t=>`<span class="tile" style="border-color:${t.c}">${posto(t)}º ${esc(t.n)}: <b>${t.p}</b></span>`).join('')}</div>`:''}`}
 function view(){
  let c='',k=''
  if(v=='prize')c=`<h3>Sorteio ${esc(S.premio)}</h3><div class="big" id="draw">🎁 ${esc(prize||'?')}</div>`
@@ -94,7 +103,8 @@ function controls(){
  if((v=='q'||card))c+=`<p style="font-size:15px">Resposta: <b>${esc((qs()[qi]||[])[1]||'')}</b></p>`
  if(['q','cards','w','mv','prize','sil','emb','quem','ordem','resp','proib','mim','louvor'].includes(v))c+='<p>'+b(S.som?'🔊 Com som':'🔇 Sem som','S.som=!S.som;draw()')+(S.timer&&v!='q'&&!card?b('⏱ Iniciar / pausar','timer();draw()')+b('Zerar tempo','stop();draw()'):'')+(S.timer?` <input type="number" min="5" style="width:80px" value="${S.secs}" onchange="S.secs=+this.value||30;stop();draw()"> s`:'')+'</p>'
  let h=c?`<div class="box">${c}</div>`:''
- h+='<div class="box">'+S.teams.map((x,i)=>`<span style="display:inline-block;margin-right:16px;border-left:5px solid ${x[2]||color[i]};padding-left:8px"><input type="color" value="${x[2]||color[i]}" onchange="S.teams[${i}][2]=this.value;draw()" style="width:36px;padding:0"><input value="${esc(x[0])}" onchange="S.teams[${i}][0]=this.value;draw()"> <b>${x[1]}</b> ${b('−',`pts(${i},-1)`)}${b('+',`pts(${i},1)`)}${S.teams.length>2?b('✕',`tirar(${i})`):''}</span>`).join('')+b('↶ Desfazer','undo()')+(S.teams.length<8?b('➕ Equipe','nova()'):'')+'</div>'
+ if(v=='score')h+=`<div class="box"><h4>Montar o placar</h4><p>Quem vai jogar? ${b('👥 Equipes','tipo(false)',S.pessoas?'':'sel')}${b('🧍 Pessoas','tipo(true)',S.pessoas?'sel':'')}</p><p>Quantidade: ${[2,3,4,5,6,7,8].map(n=>b(n,`quantos(${n})`,S.teams.length==n?'sel':'')).join('')}</p><small>Escreva o nome e escolha a cor nos cartões abaixo.</small></div>`
+ h+='<div class="box"><div class="times">'+S.teams.map((x,i)=>{const c=x[2]||color[i];return `<div class="tc" style="--c:${c}"><input value="${esc(x[0])}" aria-label="Nome da equipe" onchange="S.teams[${i}][0]=this.value;draw()"><strong>${x[1]}</strong><div>${[1,5,10,20,25,30].map(n=>b('+'+n,`pts(${i},${n})`,'go')).join('')}</div><div>${[1,5,10,20,25,30].map(n=>b('−'+n,`pts(${i},-${n})`)).join('')}</div><input type="color" value="${c}" aria-label="Cor" onchange="S.teams[${i}][2]=this.value;draw()">${S.teams.length>2?b('✕',`tirar(${i})`):''}</div>`}).join('')+'</div>'+b('↶ Desfazer','undo()')+(S.teams.length<8?b(S.pessoas?'➕ Pessoa':'➕ Equipe','nova()'):'')+b('🏆 Mostrar placar no telão',"go('score')")+b('Zerar pontos','zerar()')+'</div>'
  if(v=='home')h+=`<div>${b('🔄 Nova competição (zerar placar)','zerar()')}</div><div class="box"><p style="font-size:15px">Competição <input value="${esc(S.nome)}" onchange="S.nome=this.value;draw()"> <label><input type="checkbox" ${S.timer?'checked':''} onchange="S.timer=this.checked;draw()"> Cronômetro</label> <input type="number" min="5" value="${S.secs}" onchange="S.secs=+this.value||30;draw()"> s</p><p style="font-size:15px">Palavras: PALAVRA|dica 1|dica 2|dica 3</p><textarea onchange="S.words=this.value;wi=0;draw()">${esc(S.words)}</textarea></div>`
  return h
 }
@@ -109,7 +119,10 @@ function page(){
 function sair(){if(!confirm('Sair da competição e mostrar todos os jogos e perguntas?'))return;S.ativos=[];S.filtro=[];S.premio='';S.nome='Competição do dia';qi=0;go('home')}
 function exportar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,imgs})],{type:'application/json'}));a.download='backup-jogos-biblicos.json';a.click()}
 async function importar(f){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.teams)||!Array.isArray(d.perg))throw 0;if(!confirm('Substituir os dados atuais pelos do backup?'))return;if(d.imgs)localStorage.jbimg=JSON.stringify(d.imgs);delete d.imgs;localStorage.jb=JSON.stringify(d);location.reload()}catch(e){document.getElementById('msg').textContent='Arquivo de backup inválido.'}}
-function nova(){if(S.teams.length<8){S.teams.push(['Equipe '+'ABCDEFGH'[S.teams.length],0]);draw()}}
+const padrao=i=>S.pessoas?'Jogador '+(i+1):'Equipe '+'ABCDEFGH'[i]
+function quantos(n){const fora=S.teams.slice(n);if(fora.some(x=>x[1])&&!confirm('Há participantes com pontos que serão removidos. Continuar?'))return;S.teams.length=Math.min(n,S.teams.length);while(S.teams.length<n)S.teams.push([padrao(S.teams.length),0]);hist=[];draw()}
+function tipo(p){S.teams.forEach((x,i)=>{const era=padrao(i);S.pessoas=p;if(x[0]==era)x[0]=padrao(i);S.pessoas=!p});S.pessoas=p;draw()}
+function nova(){if(S.teams.length<8){S.teams.push([padrao(S.teams.length),0]);draw()}}
 function tirar(i){if(!confirm('Remover a equipe '+S.teams[i][0]+'?'))return;S.teams.splice(i,1);hist=[];draw()}
 const empate=()=>{const m=Math.max(...S.teams.map(x=>x[1]));return m>0&&S.teams.filter(x=>x[1]==m).length>1}
 let cr=null,cv=null,cres=false
@@ -197,7 +210,7 @@ function novaSeq(){clearTimeout(autoT);autoT=null;if(S.ja.length)S.seqs.push(S.j
 function automatico(){if(!S.qtd||autoT||spin)return;const passo=()=>{if(v!='prize'||!sortear()){autoT=null;return}autoT=setTimeout(passo,4500)};passo()}
 function sortear(){if(S.qtd&&S.ja.length>=S.qtd)return;const l=S.names.split('\n').filter(x=>x.trim()&&!(S.unico&&S.ja.includes(x)));if(!l.length||spin)return;setTimeout(draw);let n=0;spin=setInterval(()=>{prize=l[Math.random()*l.length|0];beep(500,.03);draw();if(++n>25){clearInterval(spin);spin=null;S.ja.push(prize);beep(1000,.8);draw()}},100);return true}
 function zerar(){if(!confirm('Zerar o placar e começar uma nova competição?'))return;S.teams.forEach(x=>x[1]=0);used=[];sel=0;qi=0;wi=0;letras=[];dicas=0;hist=[];draw()}
-function pts(i,d){hist.push([i,d]);S.teams[i][1]+=d;if(d>0)beep(880);draw()}
+function pts(i,d){hist.push([i,d]);S.teams[i][1]+=d;if(d>0)beep(880);ult=[i,d];draw();ult=null}
 function undo(){const h=hist.pop();if(h){S.teams[h[0]][1]-=h[1];draw()}}
 draw();lerPastas()
 </script></html>
